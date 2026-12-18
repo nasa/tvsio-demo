@@ -17,5 +17,6 @@
 	"messageId": "0x08B0",
 	"flowDirection": 1,
 	"connectionIndex": 1,
-	"rate": 0.05
+	"rate": 0.05,
+	"latency": 0.25
 }
