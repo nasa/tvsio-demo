@@ -39,7 +39,7 @@ public:
     char   info_msg[32];
 
     /* Internal state */
-    double t;   // simulation time counter
+    double t;   // (s) simulation time counter
 
     Thrusters();
     void init();
