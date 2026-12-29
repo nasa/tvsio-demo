@@ -5,6 +5,7 @@
     "flowDirection": 2,
     "connectionIndex": 1,
     "commandCode": 1,
+    "latency": 0.5,
 
     "members": [
         { "trickVar": "sim_thrusters.thr.thruster_cmd[0]", "trickType": "float", "cfsVar": "thr_cmd_0", "cfsType": "float" },

@@ -20,6 +20,10 @@ class SensorSimObject : public Trick::SimObject {
             ("initialization") sensors.init();
             (0.1, "scheduled") sensors.update();
         }
+
+        // Unimplemented copy constructor and assignment operator
+        SensorSimObject(const SensorSimObject &) = delete;
+        SensorSimObject & operator=(const SensorSimObject &) = delete;
 };
 
 SensorSimObject sim_sensors ;

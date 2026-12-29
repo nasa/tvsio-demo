@@ -4,6 +4,7 @@
     "messageId": "0x0901",
     "flowDirection": 1,
     "connectionIndex": 0,
+    "rate": 0.5,
 
     "members": [
         { "trickVar": "sim_sensors.sensors.gyro_rate[0]", "trickType": "double", "cfsVar": "gyro_x", "cfsType": "double" },

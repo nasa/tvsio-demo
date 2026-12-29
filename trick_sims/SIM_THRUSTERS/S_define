@@ -20,6 +20,10 @@ class ThrusterSimObject : public Trick::SimObject {
             ("initialization") thr.init();
             (0.1, "scheduled") thr.update();
         }
+
+        // Unimplemented copy constructor and assignment operator
+        ThrusterSimObject(const ThrusterSimObject &) = delete;
+        ThrusterSimObject & operator=(const ThrusterSimObject &) = delete;
 };
 
 ThrusterSimObject sim_thrusters ;
