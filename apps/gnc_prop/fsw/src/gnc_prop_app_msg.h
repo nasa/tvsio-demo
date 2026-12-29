@@ -18,7 +18,7 @@ typedef struct
     double accel_y;
     double accel_z;
 
-    int32  health_counter;
+    uint32 health_counter;
     int32  sensor_mode;
     int32  sun_visible;
 
@@ -61,7 +61,8 @@ typedef struct
 
 
 /**********************************************
- *  Thruster Command Packet (cFS → Trick)
+ *  Thruster Fire Command Packet (cFS → Trick)
+ *  GNC_THRUSTER_CMD_MID, commandCode 1 — sent continuously to drive firing.
  **********************************************/
 typedef struct
 {
@@ -75,9 +76,21 @@ typedef struct
     int32  enable_fire;
     int32  fire_mode;
 
-    double config_maxf;
-    int32  config_id;
-
 } GNC_THRUSTER_CMD_t;
+
+/**********************************************
+ *  Thruster Config Command Packet (cFS → Trick)
+ *  GNC_THRUSTER_CMD_MID, commandCode 2 — same MID as the fire command above,
+ *  distinguished by TVSIO purely by command code. Sent once at startup to
+ *  set the thruster's max force authority and hardware ID.
+ **********************************************/
+typedef struct
+{
+    CFE_MSG_CommandHeader_t CommandHeader;
+
+    double config_maxf;
+    uint32 config_id;
+
+} GNC_THRUSTER_CONFIG_CMD_t;
 
 #endif

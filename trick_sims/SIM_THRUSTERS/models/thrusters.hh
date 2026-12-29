@@ -19,7 +19,7 @@ enum FireMode { DISCRETE = 0, PULSED = 1 };
 
 struct ThrusterConfig {
     double max_force;
-    int id;
+    unsigned int id;
 };
 
 class Thrusters {

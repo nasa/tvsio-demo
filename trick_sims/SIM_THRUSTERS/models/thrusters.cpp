@@ -34,6 +34,19 @@ void Thrusters::update() {
     t += 0.1;
 
     // ------------------------------
+    // Detect a config command (commandCode 2) taking effect
+    // ------------------------------
+    static double prev_max_force = config.max_force;
+    static unsigned int prev_config_id = config.id;
+
+    if (config.max_force != prev_max_force || config.id != prev_config_id) {
+        std::printf("[SIM_THRUSTERS] Config updated: max_force=%.2f  id=%u\n",
+            config.max_force, config.id);
+        prev_max_force = config.max_force;
+        prev_config_id = config.id;
+    }
+
+    // ------------------------------
     // Detect activation state change
     // ------------------------------
     static bool prev_enabled = false;

@@ -5,6 +5,7 @@ if(TGT_NAME STREQUAL "cpu1")
 set(TVM_FILES
 sensors.tvm
 thrusters_cmd.tvm
+thrusters_config_cmd.tvm
 thrusters_tlm.tvm
 )
 endif()

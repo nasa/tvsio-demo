@@ -14,8 +14,6 @@
         { "trickVar": "sim_thrusters.thr.thruster_cmd[3]", "trickType": "float", "cfsVar": "thr_cmd_3", "cfsType": "float" },
 
         { "trickVar": "sim_thrusters.thr.enable_firing", "trickType": "int", "cfsVar": "enable_fire", "cfsType": "int" },
-        { "trickVar": "sim_thrusters.thr.fire_mode", "trickType": "int", "cfsVar": "fire_mode", "cfsType": "int" },
-
-        { "trickVar": "sim_thrusters.thr.config.id", "trickType": "int", "cfsVar": "config_id", "cfsType": "int" }
+        { "trickVar": "sim_thrusters.thr.fire_mode", "trickType": "int", "cfsVar": "fire_mode", "cfsType": "int" }
     ]
 }

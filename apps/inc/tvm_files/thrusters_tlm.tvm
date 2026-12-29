@@ -19,6 +19,6 @@
         { "trickVar": "sim_thrusters.thr.valve_state[2]", "trickType": "int", "cfsVar": "valve2", "cfsType": "int" },
         { "trickVar": "sim_thrusters.thr.valve_state[3]", "trickType": "int", "cfsVar": "valve3", "cfsType": "int" },
 
-        { "trickVar": "sim_thrusters.thr.info_msg", "trickType": "char[32]", "cfsVar": "info_msg", "cfsType": "string" }
+        { "trickVar": "sim_thrusters.thr.info_msg", "trickType": "char[32]", "cfsVar": "info_msg", "cfsType": "char[32]" }
     ]
 }

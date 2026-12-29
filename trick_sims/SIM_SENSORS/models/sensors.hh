@@ -29,7 +29,7 @@ class Sensors {
 public:
     double gyro_rate[3];
     double accel[3];
-    int health_counter;
+    unsigned int health_counter;
     SensorMode mode;
     bool sun_visible;
     char status_msg[32];

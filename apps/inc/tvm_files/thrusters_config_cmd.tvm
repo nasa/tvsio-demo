@@ -1,0 +1,13 @@
+{
+    "cfsStructureType": "GNC_THRUSTER_CONFIG_CMD_t",
+    "cfsStructureFileName": "gnc_prop_app_msg.h",
+    "messageId": "0x1902",
+    "flowDirection": 2,
+    "connectionIndex": 1,
+    "commandCode": 2,
+
+    "members": [
+        { "trickVar": "sim_thrusters.thr.config.max_force", "trickType": "double", "cfsVar": "config_maxf", "cfsType": "double" },
+        { "trickVar": "sim_thrusters.thr.config.id", "trickType": "uint", "cfsVar": "config_id", "cfsType": "uint32" }
+    ]
+}

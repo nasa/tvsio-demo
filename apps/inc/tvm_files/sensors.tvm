@@ -15,11 +15,11 @@
         { "trickVar": "sim_sensors.sensors.accel[1]", "trickType": "double", "cfsVar": "accel_y", "cfsType": "double" },
         { "trickVar": "sim_sensors.sensors.accel[2]", "trickType": "double", "cfsVar": "accel_z", "cfsType": "double" },
 
-        { "trickVar": "sim_sensors.sensors.health_counter", "trickType": "int", "cfsVar": "health_counter", "cfsType": "int" },
+        { "trickVar": "sim_sensors.sensors.health_counter", "trickType": "uint", "cfsVar": "health_counter", "cfsType": "uint32" },
         { "trickVar": "sim_sensors.sensors.mode", "trickType": "int", "cfsVar": "sensor_mode", "cfsType": "int" },
         { "trickVar": "sim_sensors.sensors.sun_visible", "trickType": "int", "cfsVar": "sun_visible", "cfsType": "int" },
 
-        { "trickVar": "sim_sensors.sensors.status_msg", "trickType": "char[32]", "cfsVar": "status_msg", "cfsType": "string" },
+        { "trickVar": "sim_sensors.sensors.status_msg", "trickType": "char[32]", "cfsVar": "status_msg", "cfsType": "char[32]" },
 
         { "trickVar": "sim_sensors.sensors.timestamp", "trickType": "double", "cfsVar": "timestamp", "cfsType": "double" },
 

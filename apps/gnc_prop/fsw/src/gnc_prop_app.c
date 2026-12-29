@@ -41,6 +41,16 @@ void GNC_PROP_AppMain(void)
                 /* Thruster telemetry (SIM_THRUSTERS → cFS) */
                 case GNC_THRUSTER_TLM_MID:
                     memcpy(&g_GNC_PROP_AppData.ThrusterTlm, pMsg, sizeof(GNC_THRUSTER_TLM_t));
+
+                    /* First telemetry received means TVSIO's connection to
+                       SIM_THRUSTERS is live; send the one-shot config command
+                       now (sending it at AppInit would race the connection
+                       and be silently dropped). */
+                    if (!g_GNC_PROP_AppData.ThrusterConfigSent)
+                    {
+                        GNC_PROP_SendThrusterConfig();
+                        g_GNC_PROP_AppData.ThrusterConfigSent = true;
+                    }
                     break;
 
                 /* Commands directed to this app (NOOP, RESET, etc.) */
@@ -62,6 +72,17 @@ void GNC_PROP_AppMain(void)
             double mag = fabs(g_GNC_PROP_AppData.SensorsTlm.gyro_x) +
                          fabs(g_GNC_PROP_AppData.SensorsTlm.gyro_y) +
                          fabs(g_GNC_PROP_AppData.SensorsTlm.gyro_z);
+
+            /* Above an accelerometer-magnitude threshold, request pulsed
+               firing instead of discrete -- gives the fire_mode field (and
+               SIM_THRUSTERS' resulting info_msg) a real, observable effect */
+            double accelMag = fabs(g_GNC_PROP_AppData.SensorsTlm.accel_x) +
+                               fabs(g_GNC_PROP_AppData.SensorsTlm.accel_y) +
+                               fabs(g_GNC_PROP_AppData.SensorsTlm.accel_z);
+
+            g_GNC_PROP_AppData.ThrusterCmd.fire_mode =
+                (accelMag > ACCEL_MAG_PULSED_MODE_THRESHOLD) ? GNC_THRUSTER_FIRE_MODE_PULSED
+                                                              : GNC_THRUSTER_FIRE_MODE_DISCRETE;
 
             if (mag > GYRO_MAG_THRUSTER_ENABLE)
             {
@@ -102,10 +123,14 @@ void GNC_PROP_AppMain(void)
         
             if (g_GNC_PROP_AppData.PrintCounter % 50 == 0) // 10Hz loop -> 5s heartbeat print
             {
-                OS_printf("GNC_PROP STATUS: GyroMag=%.4f  PropMass=%.3f  Valve0=%d\n",
+                OS_printf("GNC_PROP STATUS: GyroMag=%.4f  AccelMag=%.4f  PropMass=%.3f  Valve0=%d  Info=%s  SensorStatus=%s  HealthCtr=%u\n",
                           mag,
+                          accelMag,
                           g_GNC_PROP_AppData.ThrusterTlm.prop_mass,
-                          g_GNC_PROP_AppData.ThrusterTlm.valve0);
+                          g_GNC_PROP_AppData.ThrusterTlm.valve0,
+                          g_GNC_PROP_AppData.ThrusterTlm.info_msg,
+                          g_GNC_PROP_AppData.SensorsTlm.status_msg,
+                          g_GNC_PROP_AppData.SensorsTlm.health_counter);
             }
         }
     }
@@ -163,13 +188,22 @@ int32 GNC_PROP_AppInit(void)
         return status;
     }
 
-    /* Initialize the thruster command message */
+    /* Initialize the thruster fire command message (commandCode 1, sent continuously) */
     CFE_MSG_Init(&g_GNC_PROP_AppData.ThrusterCmd.CommandHeader.Msg,
                  CFE_SB_ValueToMsgId(GNC_THRUSTER_CMD_MID),
                  sizeof(GNC_THRUSTER_CMD_t));
 
     /* Set function code (required if nonzero in tvm file) */
     CFE_MSG_SetFcnCode(&g_GNC_PROP_AppData.ThrusterCmd.CommandHeader.Msg, 1);
+
+    /* Initialize the thruster config command message (commandCode 2, shares
+       GNC_THRUSTER_CMD_MID with the fire command above -- TVSIO distinguishes
+       the two purely by command code) */
+    CFE_MSG_Init(&g_GNC_PROP_AppData.ThrusterConfigCmd.CommandHeader.Msg,
+                 CFE_SB_ValueToMsgId(GNC_THRUSTER_CMD_MID),
+                 sizeof(GNC_THRUSTER_CONFIG_CMD_t));
+
+    CFE_MSG_SetFcnCode(&g_GNC_PROP_AppData.ThrusterConfigCmd.CommandHeader.Msg, 2);
 
     CFE_EVS_SendEvent(GNC_PROP_STARTUP_INF_EID,
                       CFE_EVS_EventType_INFORMATION,
@@ -179,6 +213,25 @@ int32 GNC_PROP_AppInit(void)
     memset(&g_GNC_PROP_AppData.ThrusterTlm, 0, sizeof(GNC_THRUSTER_TLM_t));
 
     return CFE_SUCCESS;
+}
+
+/******************************************************************************
+** Send the one-shot thruster config command (commandCode 2). Demonstrates
+** TVSIO distinguishing multiple command structures sharing one message ID
+** purely by command code, and configures the thruster's max force authority
+** and hardware ID to values distinct from the sim's own built-in defaults so
+** the command's effect is observable in SIM_THRUSTERS' output.
+******************************************************************************/
+void GNC_PROP_SendThrusterConfig(void)
+{
+    g_GNC_PROP_AppData.ThrusterConfigCmd.config_maxf = GNC_THRUSTER_CONFIG_MAX_FORCE;
+    g_GNC_PROP_AppData.ThrusterConfigCmd.config_id   = GNC_THRUSTER_CONFIG_ID;
+
+    CFE_SB_TimeStampMsg(&g_GNC_PROP_AppData.ThrusterConfigCmd.CommandHeader.Msg);
+    CFE_SB_TransmitMsg(&g_GNC_PROP_AppData.ThrusterConfigCmd.CommandHeader.Msg, true);
+
+    OS_printf("GNC_PROP: Sent thruster config (max_force=%.2f, id=%u)\n",
+              GNC_THRUSTER_CONFIG_MAX_FORCE, GNC_THRUSTER_CONFIG_ID);
 }
 
 /******************************************************************************
