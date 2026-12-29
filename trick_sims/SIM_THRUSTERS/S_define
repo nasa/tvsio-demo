@@ -1,0 +1,29 @@
+/************************TRICK HEADER*************************
+PURPOSE:
+    Define the SIM_THRUSTERS simulation object and schedule its jobs.
+LIBRARY DEPENDENCIES:
+    (
+      (thrusters.cpp)
+    )
+*************************************************************/
+
+#include "sim_objects/default_trick_sys.sm"
+##include "thrusters.hh"
+
+class ThrusterSimObject : public Trick::SimObject {
+
+    public:
+        Thrusters thr;
+
+        ThrusterSimObject() {
+
+            ("initialization") thr.init();
+            (0.1, "scheduled") thr.update();
+        }
+
+        // Unimplemented copy constructor and assignment operator
+        ThrusterSimObject(const ThrusterSimObject &) = delete;
+        ThrusterSimObject & operator=(const ThrusterSimObject &) = delete;
+};
+
+ThrusterSimObject sim_thrusters ;
